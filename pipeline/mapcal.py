@@ -250,10 +250,13 @@ def calibrate_map(map_name: str, rounds: list[dict], casts: list[dict], meta: di
     frac_xy = _in_bounds_fraction(uv_unswapped, meta, freeze)
 
     def affine_uv(m, x, y):
-        A = np.array(affine["matrix"]).T  # [[a,b],[c,d]] acting on (x, y)
+        # matrix rows are [du/dx, du/dy] and [dv/dx, dv/dy]
+        A = np.array(affine["matrix"])
         b = np.array(affine["offset"])
-        uv = np.stack([x, y], axis=-1) @ A.T + b
-        return uv[..., 0], uv[..., 1]
+        xy = np.stack([x, y], axis=-1)
+        u = xy[..., 0] * A[0, 0] + xy[..., 1] * A[0, 1] + b[0]
+        v = xy[..., 0] * A[1, 0] + xy[..., 1] * A[1, 1] + b[1]
+        return u, v
 
     affine_candidate: dict[str, Any] = {"available": affine.get("available", False)}
     if affine.get("available"):

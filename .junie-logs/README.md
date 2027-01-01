@@ -13,14 +13,20 @@ value-match grep before committing.
 | `run1_prompt_usage.log` | `--log-prompt-usage` line for run 1: 292,273 tokens, cost **$0.0963** (`gpt-6.1-terra`, reasoning effort low). |
 | `run1_transcript.md` | Junie session transcript: files read (AGENTS.md, `.junie/playbook.md`, the Grid skill, `pipeline/*.py`), the edit, the verification commands it ran. |
 | `run1_junie_diff.patch` | The diff Junie produced (`pipeline/timeline.py`, `pipeline/tests/test_timeline.py`). |
+| `task_mapcal_tests_prompt.md` | Task prompt for run 2 (map calibration tests). |
+| `run2_mapcal_tests.json` | Junie's JSON result for session `session-270101-123422-1g20` (`pipeline/tests/test_mapcal.py`, 107 lines). |
+| `run2_prompt_usage.log` | `--log-prompt-usage` line for run 2: 132,243 tokens, cost **$0.055**. |
+| `run2_transcript.md` | Junie session transcript for run 2. |
+| `run2_junie_diff.patch` | The diff Junie produced (`pipeline/tests/test_mapcal.py`). |
 
 ## Cost ledger (OpenAI BYOK, user-approved cap: $1.00)
 
 | Run | Model | Prompt tokens | Cost |
 |---|---|---:|---:|
 | 0 — probe | gpt-6.2-sol | 67,861 | $0.0412 |
-| 1 — timeline task | gpt-6.1-terra (effort low) | 292,273 | $0.0963 |
-| **Total** | | | **$0.1375** |
+| 1 — timeline task (`pipeline/timeline.py` + tests) | gpt-6.1-terra (effort low) | 292,273 | $0.0963 |
+| 2 — map calibration tests (`pipeline/tests/test_mapcal.py`) | gpt-6.1-terra (effort low) | 132,243 | $0.0550 |
+| **Total** | | **492,377** | **$0.1925** |
 
 Junie Lite (free) was unavailable on 2027-01-01, so the JetBrains tool ran through
 Junie CLI's BYOK path with the user's approval; the `--provider openai` route keeps

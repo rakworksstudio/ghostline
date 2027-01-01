@@ -12,10 +12,12 @@
   agent loop ran over **Junie CLI BYOK** (`--provider openai`, hard cap $1).
 - What Junie did: **Task 1** — `pipeline/timeline.py` (Ghost Round timeline builder) +
   `pipeline/tests/test_timeline.py`, session `session-270101-123040-1uok`
-  (`.junie-logs/run1_*`). More tasks to be added on Days 3–8.
+  (`.junie-logs/run1_*`); **Task 2** — `pipeline/tests/test_mapcal.py` (107 lines of map
+  calibration tests), session `session-270101-123422-1g20` (`.junie-logs/run2_*`).
+  More tasks to be added on Days 3–8.
 - What the human did: product decisions, data-license rules, data-contract fixes
   (Day 1 pipeline and Day 2 calibration), final review, approvals.
-- Cost: **$0.1375** OpenAI BYOK total (probe $0.0412 + task 1 $0.0963) — ledger in
+- Cost: **$0.1925** OpenAI BYOK total (probe $0.0412 + task 1 $0.0963 + task 2 $0.0550) — ledger in
   `.junie-logs/README.md`.
 
 ## Setup that made Junie effective (`.junie/`)
@@ -34,6 +36,7 @@
 | 2027-01-01 12:12 | Junie Lite auth probe | Sent one 1-line task with the vault token | `403 NO_LICENSE` — free tier ended 2026-12-31 |
 | 2027-01-01 12:19 | BYOK probe (OpenAI, `gpt-6.2-sol`) | “reply READY” | route works, $0.0412 |
 | 2027-01-01 12:30–12:32 | **Task 1**: Ghost Round timeline builder (`gpt-6.1-terra`, effort low) | Read `AGENTS.md`, `.junie/playbook.md`, its `grid-valorant` skill and the pipeline modules; wrote `pipeline/timeline.py` (144 lines) + `pipeline/tests/test_timeline.py` (80 lines); ran pytest (22 passed), leak check, both CLI modes | `session-270101-123040-1uok`, $0.0963, transcript + diff in `.junie-logs/run1_*` |
+| 2027-01-01 12:34–12:35 | **Task 2**: map calibration tests (`gpt-6.1-terra`, effort low) | Read `pipeline/mapcal.py` + test conventions; wrote `pipeline/tests/test_mapcal.py` (107 lines); ran pytest (28 passed) and leak check | `session-270101-123422-1g20`, $0.0550, `.junie-logs/run2_*` |
 | 2027-01-02+ | Days 3–8 | _to fill_ | — |
 
 ## Problems Junie solved (real excerpts)
