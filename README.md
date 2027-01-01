@@ -38,7 +38,7 @@ python -m pipeline.build_attack_casts --workers 4 # attacker entry/clear casts (
 python -m pipeline.playbook                      # Day-3 setup clusters (.derive/playbook.json)
 python -m pipeline.counter                       # Day-5 counter-strat + Scout Cards (.derive/counter.json)
 python -m pipeline.build_pack --out web/public/packs # aggregate packs (validated, aggregates only)
-python -m pytest -q pipeline/tests               # 65 tests
+python -m pytest -q pipeline/tests               # 69 tests
 
 # 3) run the web app
 cd web && npm install && npm run dev      # or: npm run build && npm run preview

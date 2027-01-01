@@ -43,6 +43,7 @@ function GapMapPanel({
 
   const attackerSpawn = geo?.maps[card.map]?.spawns?.attacker ?? null;
   const spotsShown = layer === 'spots' ? spots.map((_, i) => i) : hoverSpot !== null ? [hoverSpot] : [];
+  const calloutLane = lanes.find((l) => l.rank === selectedLane) ?? lanes[0] ?? null;
 
   return (
     <div className="gap-map panel">
@@ -86,7 +87,6 @@ function GapMapPanel({
                 const x = l.u * S;
                 const y = l.v * S;
                 const active = selectedLane === l.rank;
-                const flip = l.u > 0.58;
                 return (
                   <g
                     key={l.rank}
@@ -109,17 +109,6 @@ function GapMapPanel({
                         {l.rank}
                       </text>
                     </g>
-                    <text
-                      x={flip ? x - 34 : x + 34}
-                      y={y - 26}
-                      textAnchor={flip ? 'end' : 'start'}
-                      className="lane-label"
-                    >
-                      {l.label} · gap {Math.round(l.gap * 100)}
-                      <tspan className="lane-label-sub" dx={10}>
-                        {pct(l.coverage)} covered · {l.rounds_through} rounds
-                      </tspan>
-                    </text>
                     <title>{`#${l.rank} ${l.label} — gap ${Math.round(l.gap * 100)}/100, coverage ${pct(l.coverage, 1)}, ${l.rounds_through} planted rounds through the corridor`}</title>
                   </g>
                 );
@@ -153,6 +142,17 @@ function GapMapPanel({
             })}
           </g>
         </MapSchematic>
+
+        {layer !== 'spots' && calloutLane && (
+          <div className="lane-callout" role="status" data-lane-callout={calloutLane.rank}>
+            <span className="lane-callout-rank mono">{calloutLane.rank}</span>
+            <span className="lane-callout-label">{calloutLane.label}</span>
+            <span className="lane-callout-gap mono">GAP {Math.round(calloutLane.gap * 100)}</span>
+            <span className="lane-callout-meta mono">
+              {pct(calloutLane.coverage)} covered · {calloutLane.rounds_through} rounds
+            </span>
+          </div>
+        )}
 
         {layer !== 'spots' && (
           <div className="heat-legend">

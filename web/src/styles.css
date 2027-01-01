@@ -893,12 +893,16 @@ button { font-family: inherit; }
 .lane-line { stroke: var(--amber); stroke-width: 1.4; stroke-dasharray: 5 5; opacity: 0.55; vector-effect: non-scaling-stroke; }
 .lane-badge { fill: rgba(8, 13, 20, 0.85); stroke: var(--amber); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
 .lane-rank { font-family: var(--mono); font-weight: 700; font-size: 24px; fill: var(--amber); }
-.lane-label { font-family: var(--sans); font-weight: 600; font-size: 25px; fill: var(--ink); paint-order: stroke; stroke: #060a10; stroke-width: 7px; stroke-linejoin: round; opacity: 0; pointer-events: none; }
-.lane-label-sub { font-family: var(--mono); font-weight: 500; font-size: 19px; fill: var(--amber-2); }
-.lane.is-active .lane-label { opacity: 1; }
 .lane.is-active .lane-line { opacity: 1; stroke-width: 2; }
 .lane.is-active .lane-badge { fill: var(--amber); }
 .lane.is-active .lane-rank { fill: #1b1407; }
+/* Active-lane callout: pinned inside the map frame's empty top-left corner so it never covers lane markers. */
+.lane-callout { position: absolute; left: 10px; top: 10px; max-width: calc(100% - 20px); display: flex; align-items: center; flex-wrap: wrap; gap: 3px 9px; padding: 5px 10px 5px 5px; background: rgba(6, 10, 16, 0.9); border: 1px solid rgba(255, 176, 32, 0.5); border-left: 3px solid var(--amber); pointer-events: none; }
+.lane-callout-rank { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; flex: 0 0 auto; background: var(--amber); color: #1b1407; font-weight: 700; font-size: 11px; border-radius: 2px; }
+.lane-callout-label { font-family: var(--sans); font-weight: 600; font-size: 13px; line-height: 1.25; color: var(--ink); }
+.lane-callout-label::first-letter { text-transform: uppercase; }
+.lane-callout-gap { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: var(--amber-2); }
+.lane-callout-meta { font-size: 10px; letter-spacing: 0.02em; color: var(--ink-2); }
 
 .spot-marker { cursor: pointer; }
 .spot-marker .spot-ring { fill: rgba(0, 174, 239, 0.12); stroke: var(--blue-2); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
@@ -1193,7 +1197,9 @@ button { font-family: inherit; }
   .self-row { grid-template-columns: 92px minmax(0, 1fr); gap: 10px; }
   .self-col-name { font-size: 32px; }
   .counter-method-grid { grid-template-columns: 1fr; }
-  .spot-marker .spot-label, .lane-label { display: none; }
+  .spot-marker .spot-label { display: none; }
+  .lane-callout { left: 6px; top: 6px; max-width: calc(100% - 12px); }
+  .lane-callout-label { font-size: 12px; }
   .fact-grid, .facts { font-size: 12px; }
   .sheet { padding: 14px; font-size: 9px; min-height: 0; }
   .sh-head { grid-template-columns: 1fr; gap: 4px; }
