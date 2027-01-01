@@ -5,10 +5,18 @@
 
 ## TL;DR
 
-- Tool: **Junie CLI** (JetBrains AI Coding Agent) on **Junie Lite** (free tier for every JetBrains account), verified version `26.12.2 (build 4327.12)`, Linux.
-- What Junie did: _to fill_ (e.g. X% of pipeline code, Y tests, Z UI components).
-- What the human did: product decisions, data-license rules, final review, approvals.
-- Cost: $0 (Junie Lite).
+- Tool: **Junie CLI** (JetBrains AI Coding Agent) `26.12.2 (build 4327.12)`, Linux.
+- Free tier: **Junie Lite** was no longer active on 2027-01-01 — the auth probe returned
+  `403 NO_LICENSE: No active JetBrains AI subscription was found for this account.`
+  (exact error in `.junie-logs/auth_probe_junielite.txt`). With the user's approval the
+  agent loop ran over **Junie CLI BYOK** (`--provider openai`, hard cap $1).
+- What Junie did: **Task 1** — `pipeline/timeline.py` (Ghost Round timeline builder) +
+  `pipeline/tests/test_timeline.py`, session `session-270101-123040-1uok`
+  (`.junie-logs/run1_*`). More tasks to be added on Days 3–8.
+- What the human did: product decisions, data-license rules, data-contract fixes
+  (Day 1 pipeline and Day 2 calibration), final review, approvals.
+- Cost: **$0.1375** OpenAI BYOK total (probe $0.0412 + task 1 $0.0963) — ledger in
+  `.junie-logs/README.md`.
 
 ## Setup that made Junie effective (`.junie/`)
 
@@ -19,18 +27,24 @@
 | `.junie/skills/grid-valorant/SKILL.md` | Task-specific skill: round reconstruction recipe, gotchas, streaming rules |
 | `.junie/commands/verify-data.md`, `/build-pack` | Repeatable checks Junie runs before every commit |
 
-## Session log (chronological — fill from `~/.junie/logs/` and `~/.junie/sessions/`)
+## Session log (chronological — real logs in `.junie-logs/` and `~/.junie/sessions/`)
 
-| Date | Task | What Junie did | Outcome / commit |
+| Date (KST) | Task | What Junie did | Outcome |
 |---|---|---|---|
-| 2027-01-01 | _Day 0 setup_ | _to fill_ | — |
-| 2027-01-02 | _Pipeline_ | _to fill_ | — |
+| 2027-01-01 12:12 | Junie Lite auth probe | Sent one 1-line task with the vault token | `403 NO_LICENSE` — free tier ended 2026-12-31 |
+| 2027-01-01 12:19 | BYOK probe (OpenAI, `gpt-6.2-sol`) | “reply READY” | route works, $0.0412 |
+| 2027-01-01 12:30–12:32 | **Task 1**: Ghost Round timeline builder (`gpt-6.1-terra`, effort low) | Read `AGENTS.md`, `.junie/playbook.md`, its `grid-valorant` skill and the pipeline modules; wrote `pipeline/timeline.py` (144 lines) + `pipeline/tests/test_timeline.py` (80 lines); ran pytest (22 passed), leak check, both CLI modes | `session-270101-123040-1uok`, $0.0963, transcript + diff in `.junie-logs/run1_*` |
+| 2027-01-02+ | Days 3–8 | _to fill_ | — |
 
-## Three problems Junie solved (real excerpts)
+## Problems Junie solved (real excerpts)
 
-1. **The live game is `games[-1]`.** _to fill with real log excerpt + diff_
-2. **Round number on the round actor.** _to fill_
-3. **Halftime side switch.** _to fill_
+1. **Ghost Round timeline builder (Task 1, `session-270101-123040-1uok`).** The task prompt
+   (`.junie-logs/task_timeline_prompt.md`) fixed the schema; Junie turned it into
+   `build_timeline(round_rec, casts, calibration)` with UV conversion, nearest-site plant
+   matching and two CLI modes, plus a synthetic unit test and a real-round integration test
+   (its own transcript ends with `22 passed`). Full diff: `run1_junie_diff.patch`.
+2. _to fill with the next real session._
+3. _to fill._
 
 ## What the human decided (not delegated)
 

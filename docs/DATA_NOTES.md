@@ -75,3 +75,70 @@ Observed setup abilities (defenders, first 25 s): omen `dark-cover`, sova `recon
 - valorant-api.com lists all 12 data maps (incl. 2026 maps `corrode`, `summit`) with display icons and Riot's linear multipliers.
 - Direct application of Riot's multipliers to GRID coordinates fails (lotus u 0.87–1.10, ascent v 1.05–1.12) → frames differ (origin/scale). Plan: fit an affine transform per map from anchors — bomb-plant clusters = A/B sites, freeze-time player clusters = spawns — and verify visually with plant overlays.
 - Fallback if calibration does not converge in the Day 2 timebox: render a data-derived schematic (density outline of player positions from round starts, damage and ability events). Original artwork, no Riot assets, no IP risk.
+
+## Day 1–2 verified results (2027-01-01, `pipeline.build_derive` + `pipeline.mapcal`)
+
+Pool fetched: **188 series** = VCT Americas 2025 (Kickoff 22 + Stage 1 42 + Stage 2 42 = 106)
++ Game Changers NA 2026 (Kickoff 14 + Split 1 59 + Split 2 9 = 82), sparse checkout of
+`val/events_*` + `val-ability-supplements/*` (849 MB data repo). 6 series have
+`session_valid=false` in `meta/games.csv` (2888824, 2888825, 2888834, 2888835, 2934532,
+2934546; 20 game rows) → excluded, leaving **182 valid series / 441 games**.
+No multi-session series in the pool (`session == 1` everywhere).
+
+| Metric | Value |
+|---|---:|
+| Valid series processed | 182 |
+| Games | 441 |
+| Rounds reconstructed (= meta score sum `rounds_expected` 9,144) | **9,144** |
+| Rounds with `action_start` / winner | 9,144 / 9,144 |
+| Rounds with bomb plant | 6,248 |
+| Rounds with ≥1 defender setup cast (≤25 s) | 7,707 |
+| Defender setup casts (0–25 s, `SETUP_UTIL`) | **17,271** (placed 10,995 · thrown 6,276) |
+| Cast quality | ok 17,264 · gap_exceeded 7 (resolved to nearest frame) |
+| Precision class | 94 series low-1 Hz (9,272 casts) · 88 series high-5 Hz (7,999 casts) |
+| Setup cast time | median 2.96 s · p90 19.52 s · max 24.99 s |
+| Validation vs `meta/games.csv` | **0 issues** (round counts, winners, maps, game numbers) |
+| Wall time | 87 s with 8 workers (182 feeds + 182 supplements, streaming) |
+
+Per-map rounds / setup casts: lotus 1,600/3,633 · haven 1,601/4,066 · split 1,233/1,686 ·
+pearl 1,009/1,194 · ascent 786/2,189 · bind 606/367 · icebox 505/975 · fracture 455/284 ·
+corrode 395/978 · sunset 318/958 · breeze 303/368 · abyss 268/427 · summit 65/146.
+
+**Void rounds (2).** Series 2819676 g1 r13 (`2025-07-18T21:49:20Z`) and 2819687 g2 r12
+(`2025-07-28T01:02:01Z`): `round-started-freezetime` + `round-ended-freezetime` exist but
+no `team-won-round` ever arrives; the game moves straight to `game-ended-round` and the
+next round number (a technical restart). `rounds.py` reports such rounds under
+`void_rounds` and keeps them out of round counts — with them, both games would be 1 round
+over the meta score.
+
+**Rollbacks in the pool** (handled by `rounds.SeriesReconstructor`): `series-!started-game`
+8, `round-!started-freezetime` 35, `game-!started-round` 35, `game-!ended-round` 17,
+`team-!won-round` 17, `round-!ended-freezetime` 17, `player-!used-ability` 789 (reverted
+via `revertedEventId`), `player-!completed-plantBomb` 10, `grid-!invalidated-series` 3.
+Affected series: 2748744, 2775953, 2819690, 2843068, 2888828, 2934525, 2934533, 2934546,
+2934571, 2934575, 2972904.
+
+### Map alignment — solved (swap the world axes)
+
+The valorant-api multiplier formula uses **world Y for image u** and **world X for image v**:
+
+```
+u = world_y * xMultiplier + xScalarToAdd
+v = world_x * yMultiplier + yScalarToAdd
+```
+
+Applying the multipliers without that swap (x→u, y→v) puts 50–100 % of freeze-time
+positions outside the minimap for 9 of 13 maps (that was the Day-0 "unresolved" finding).
+With the swap, **100 %** of freeze-time positions, plants and setup-cast origins land in
+[0, 1] on all 13 maps, and GRID-derived anchors (defender/attacker spawn centroids,
+k-means plant clusters matched to API site callouts) have median residuals 0.2–1.6 m.
+Three maps are flagged `check` because individual API callout locations are off by
+>15 m (breeze defender spawn 27 m, summit attacker spawn 60 m, sunset defender 27 m /
+site B) — the transform itself is right (contact sheet inspected visually:
+`.derive/mapimg/contact_sheet.png`, 13 maps).
+
+`pipeline.mapcal` writes `.derive/calibration.json` (per map: `uv` constants, anchors,
+candidate metrics for swapped / unswapped / anchor-affine fit, in-bounds fractions).
+`pipeline.timeline` turns a round into a Ghost Round timeline JSON (`standing`, 0–25 s
+`casts` with aim vector + UV, `plant` with site); `--sample N` writes samples to
+`.derive/ghost_rounds/`.

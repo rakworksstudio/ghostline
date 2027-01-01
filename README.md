@@ -3,7 +3,7 @@
 **Play their setup before they do.**
 Opponent defensive-playbook reconstruction and counter-strat compiler for VALORANT coaches — built with JetBrains Junie for **Cloud9 × JetBrains: Sky's The Limit 2026** (Category 1: VAL/GC Tactical Scouting).
 
-> Status: scaffold (Day 0). The live demo URL, demo video and final numbers are added before submission. See `PLAN.md` for the build plan.
+> Status: Day 1–2 done (2027-01-01) — 182-series ingest (441 games, 9,144 rounds, 17,271 setup casts, 0 mismatches vs `meta/games.csv`), map calibration on 13 maps, Ghost Round timeline builder. Web app, aggregate packs, live demo URL and video come next; see `PLAN.md` and `pipeline/README.md`.
 
 ## What it does
 
@@ -27,11 +27,14 @@ GHOSTLINE answers that in four steps:
 git clone --filter=blob:none --sparse https://github.com/cloud9esports/stl-hackathon-2026-grid-starter.git ../stl-hackathon-2026-grid-starter
 cd ../stl-hackathon-2026-grid-starter && git sparse-checkout set --no-cone '/meta/*' '/val/*' '/val-ability-supplements/*'
 
-# 2) build the aggregate packs (only aggregates are written to web/public/packs)
+# 2) run the pipeline (derived artifacts stay in .derive/, git-ignored)
 cd ../ghostline
 pip install -r pipeline/requirements.txt
-STL_DATA_DIR=../stl-hackathon-2026-grid-starter python pipeline/probe_rounds.py 2972936   # smoke test
-STL_DATA_DIR=../stl-hackathon-2026-grid-starter python -m pipeline.build_pack --out web/public/packs   # full pipeline (Day 1+)
+export STL_DATA_DIR=../stl-hackathon-2026-grid-starter
+python -m pipeline.build_derive --workers 8      # 182 series -> rounds, setup casts, verify report (~90 s)
+python -m pipeline.mapcal                        # anchor-checked minimap calibration
+python -m pipeline.timeline --sample 12          # Ghost Round samples
+python -m pytest -q pipeline/tests               # 22 tests
 
 # 3) run the web app
 cd web && npm install && npm run dev
