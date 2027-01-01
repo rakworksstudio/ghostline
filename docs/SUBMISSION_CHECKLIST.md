@@ -36,7 +36,7 @@ Source: `cloud9.devpost.com` (Requirements, `/rules`, `/details/submission-speci
 - [x] `git ls-files | grep -Ei '\.(zst|jsonl|parquet|sqlite|duckdb)$|stl-hackathon|series\.csv|^meta/'` → empty.
 - [x] `web/public/packs/` contains aggregates only (validated by `emit.validate_aggregate` / `emit.find_ghost_violations` in tests).
 - [~] README has live demo URL, judge quick start, screenshots, JetBrains tooling, data license note, license — video URL line is added when YouTube upload is approved.
-- [ ] Repo About: description set; confirm MIT license + homepage URL (demo) in About.
+- [x] Repo About: description + **MIT License** detected + homepage `https://ghostline-c94.pages.dev/` + topics (valorant, tactical-scouting, jetbrains-junie, hackathon, react, python).
 - [x] No secrets, no personal data beyond public handles (secret scan over working tree + 769 git objects: 0 hits; personal e-mail removed from history).
 
 ## Timing & approvals
