@@ -3,7 +3,7 @@
 STL_DATA_DIR ?= ../stl-hackathon-2026-grid-starter
 export STL_DATA_DIR
 
-.PHONY: help probe test leak-check derive calibrate preview timeline attack-casts playbook counter pack data web
+.PHONY: help probe test leak-check derive calibrate preview timeline attack-casts playbook counter pack schematic ghost data web web-build web-preview
 
 help:
 	@echo "make probe      # smoke test on two Cloud9 series (needs data: scripts/fetch_data.sh c9)"
@@ -16,8 +16,12 @@ help:
 	@echo "make attack-casts # Day-5 attacker entry/clear casts -> .derive/attack_casts.jsonl.gz"
 	@echo "make playbook   # Day-3 setup clusters -> .derive/playbook.json"
 	@echo "make counter    # Day-5 counter-strat + Scout Cards -> .derive/counter.json"
-	@echo "make pack       # aggregate web packs -> web/public/packs/"
+	@echo "make pack       # aggregate packs + schematic footprints + ghost excerpts -> web/public/packs/"
+	@echo "make schematic  # data-derived schematic map footprints -> web/public/packs/maps_geometry.json"
+	@echo "make ghost      # bounded Ghost Round demo excerpts -> web/public/packs/ghost/"
 	@echo "make web        # dev server for the web app (Day 6+)"
+	@echo "make web-build  # npm install + production build (tsc + vite) -> web/dist/"
+	@echo "make web-preview # serve the production build on :4173"
 
 probe:
 	python3 pipeline/probe_rounds.py 2972936 2819690
@@ -58,5 +62,17 @@ data:
 	python3 -m pipeline.build_attack_casts --workers 4
 	python3 -m pipeline.build_pack --out web/public/packs
 
+schematic:
+	python3 -m pipeline.schematic
+
+ghost:
+	python3 -m pipeline.ghost_samples --out web/public/packs
+
 web:
 	cd web && npm run dev
+
+web-build:
+	cd web && npm install && npm run build
+
+web-preview:
+	cd web && npm run preview

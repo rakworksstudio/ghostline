@@ -1,0 +1,27 @@
+{
+  "name": "ghostline-web",
+  "private": true,
+  "version": "1.0.0",
+  "description": "GHOSTLINE — opponent defensive-playbook reconstruction and counter-strat compiler (Cloud9 x JetBrains Sky's The Limit 2026)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173 --strictPort"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "6.0.2",
+    "@fontsource/ibm-plex-sans": "6.0.2",
+    "@fontsource/jetbrains-mono": "6.0.2",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.33",
+    "@types/react-dom": "18.3.7",
+    "@vitejs/plugin-react": "4.7.0",
+    "typescript": "5.9.3",
+    "vite": "5.4.21"
+  }
+}

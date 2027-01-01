@@ -8,7 +8,7 @@ GHOSTLINE turns official GRID VALORANT match data into an opponent defensive-pla
 
 ## Hard rules (never break)
 
-1. **Never put GRID data in this repository.** No `.zst`, `.jsonl`, `meta/*.csv`, `series.csv`, parquet, sqlite, duckdb, decompressed copies, or caches built from the data. The data repo lives at `../stl-hackathon-2026-grid-starter` and is referenced only through `STL_DATA_DIR`. Before any commit, run `scripts/check_no_data_leak.sh` (it wraps `git diff --cached --name-only`). Only **aggregates** (counts, cluster centroids, frequencies, intervals, rasters) may be written to `web/public/packs/`.
+1. **Never put GRID data in this repository.** No `.zst`, `.jsonl`, `meta/*.csv`, `series.csv`, parquet, sqlite, duckdb, decompressed copies, or caches built from the data. The data repo lives at `../stl-hackathon-2026-grid-starter` and is referenced only through `STL_DATA_DIR`. Before any commit, run `scripts/check_no_data_leak.sh` (it wraps `git diff --cached --name-only`). Only **aggregates** (counts, cluster centroids, frequencies, intervals, rasters) may be written to `web/public/packs/` — plus the single bounded demo excerpt `ghost/<slug>/<map>.json` (licence §4(b); written only through `emit.write_ghost_excerpt`, capped at 3 setups × 3 rounds per team–map).
 2. **Never edit `PLAN.md` decisions without a new dated entry.** The plan is the contract with the user.
 3. **English for everything that reaches judges**: README, docs submitted, UI copy, video captions, commit messages. Internal Korean notes stay in `PLAN.md`.
 4. **No secrets, no logins.** Never store tokens, keys, cookies or credentials in the repo.

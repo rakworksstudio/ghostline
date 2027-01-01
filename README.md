@@ -3,7 +3,7 @@
 **Play their setup before they do.**
 Opponent defensive-playbook reconstruction and counter-strat compiler for VALORANT coaches — built with JetBrains Junie for **Cloud9 × JetBrains: Sky's The Limit 2026** (Category 1: VAL/GC Tactical Scouting).
 
-> Status: **Day 1–5 done (2027-01-01)** — 182-series ingest (441 games, 9,144 rounds, 17,271 setup casts, 0 mismatches vs `meta/games.csv`), map calibration on 13 maps, Ghost Round timeline builder, **Playbook** (1,266 named setups across 270 team–map defence groups), **Confidence Engine** (Wilson / split-half / concentration / precision / patch drift → 80 `real_habit` setups), **Counter-Strat Compiler + Self-Scout Mirror** (246 Scout Cards, 15 for Cloud9 / Cloud9 GC) and committed aggregate packs in `web/public/packs/` (6.3 MB). Web app, live demo URL and video come next; see `PLAN.md` and `pipeline/README.md`.
+> Status: **Day 1–8 local build done (2027-01-01)** — 182-series ingest (441 games, 9,144 rounds, 17,271 setup casts, 0 mismatches vs `meta/games.csv`), map calibration on 13 maps, Ghost Round timeline builder, **Playbook** (1,266 named setups across 270 team–map defence groups), **Confidence Engine** (Wilson / split-half / concentration / precision / patch drift → 80 `real_habit` setups), **Counter-Strat Compiler + Self-Scout Mirror** (246 Scout Cards, 15 for Cloud9 / Cloud9 GC), committed packs in `web/public/packs/` (aggregate cards + data-derived schematic footprints + bounded Ghost Round demo excerpt, 8.8 MB), and the **complete 5-screen React web app** in `web/` (built + Playwright-verified at 1440×900 and 390×844, printable 1-page Scout Card). Public deploy URL, demo video and submission are next; see `PLAN.md`, `web/README.md`, `pipeline/README.md`.
 
 ## What it does
 
@@ -41,8 +41,10 @@ python -m pipeline.build_pack --out web/public/packs # aggregate packs (validate
 python -m pytest -q pipeline/tests               # 65 tests
 
 # 3) run the web app
-cd web && npm install && npm run dev
+cd web && npm install && npm run dev      # or: npm run build && npm run preview
 ```
+
+The web app reads `web/public/packs/` — `index.json`, `maps_geometry.json` (our own data-derived schematic footprints, not Riot artwork), `scout_cards/<team>/<map>.json`, `selfscout.json` and `ghost/<team>/<map>.json` (a bounded demo excerpt: ≤3 setups × ≤3 rounds per team–map, see `pipeline/ghost_samples.py`).
 
 ## JetBrains tools used
 
@@ -60,8 +62,10 @@ cd web && npm install && npm run dev
 
 ```
 pipeline/   Python data pipeline (zstd streaming, no raw data in repo)
-web/        Vite + React + TypeScript app (SVG/Canvas map, static build)
-web/public/packs/  committed aggregate packs: index.json, selfscout.json, scout_cards/<team>/<map>.json
+web/        Vite + React + TypeScript app (5 screens + printable Scout Card, hash routing, static build → dist/)
+web/public/packs/  committed data: index.json, selfscout.json, scout_cards/<team>/<map>.json (aggregates),
+           maps_geometry.json (data-derived schematic footprints), ghost/<team>/<map>.json (bounded demo excerpt)
+docs/screenshots/  verified app screenshots (desktop 1440×900 + mobile 390×844)
 docs/       rubric map, data notes, submission checklist
 drafts/     Devpost text, video script, AI workflow story
 .junie/     JetBrains Junie project configuration (committed as evidence)

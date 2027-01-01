@@ -1,20 +1,83 @@
 # web/ — GHOSTLINE app (Vite + React + TypeScript)
 
-Scaffold placeholder. To be created on Day 6 (`PLAN.md §4.3`). Static build → GitHub Pages (fallback: Vercel / Cloudflare Pages). Reads `public/packs/*.json` (aggregates only).
+The GHOSTLINE coach console: **Play their setup before they do.**
+Static, hash-routed single-page app that reads the aggregate packs in `public/packs/` (plus the bounded Ghost Round demo excerpt). No backend, no external requests — all fonts are bundled from `@fontsource` (Barlow Condensed display, IBM Plex Sans body, JetBrains Mono telemetry).
 
-## Screens (spec)
+```bash
+cd web
+npm install
+npm run dev        # local dev server
+npm run build      # tsc --noEmit && vite build → dist/
+npm run preview    # serve dist/ on :4173
+```
 
-| Route | Purpose | Must show |
+`base: './'` + hash routing (`#/…`) means `dist/` works from any static host or sub-path (GitHub Pages, Vercel, Cloudflare Pages) with no rewrites.
+
+## Screens (5 required + printable card)
+
+| Route | Screen | What it shows |
 |---|---|---|
-| `/` | Pick opponent + map | opponent cards with data window (series, games, patch), sample sizes; "Self-Scout" entry for Cloud9 / Cloud9 GC |
-| `/playbook/:team/:map` | Opponent defensive playbook | setup cards: frequency, `n` rounds/series, Wilson CI, split-half badge, fluke flag, precision badge, mini-map thumbnail; sort by frequency/stability |
-| `/ghost/:team/:map/:setup` | Ghost Round | map with the setup drawn as it appears after freeze time; timeline scrub 0–25 s; player standing spots; toggle pieces (trip/bot/wall/info); "show evidence rounds" drawer |
-| `/counter/:team/:map` | Counter-Strat Compiler | site exposure index, gap map (least-covered entry), clear spots list, "Download Scout Card" (print CSS → PDF) |
-| `/selfscout` | Cloud9 / Cloud9 GC mirror | same playbook view applied to our own rounds, "predictable" alerts |
+| `#/` | **Team & Map Selector** | Headline + live pool numbers, featured card preview, filter chips (`All teams` / `Cloud9` / `Cloud9 GC` / `Featured`) and name filter, team rail with `N real habits` + `MIRROR` tags, team–map coverage cards (schematic thumbnail with the top setup's cast markers, frequency bar + Wilson 95% CI whisker, verdict pill, `n/setup rounds · series`), 1-click **Open Self-Scout Mirror** for Cloud9 / Cloud9 GC. |
+| `#/playbook/:team/:map` | **Playbook** | Scope chips (defence rounds, setup rounds, series, patches, tracking mix), KPI strip, `Setup A/B/C…` cards: frequency bar + Wilson CI whisker, `k/n`, series spread, confidence verdict pill, cast-order mini map, utility chips with mean cast time, flags, plain-language confidence answer. **Confidence & evidence** opens split-half / concentration / precision / patch-drift cells and the evidence-round table (medoid first). Side rail: verdict legend, other named setups, unclustered share, next-step CTA. |
+| `#/ghost/:team/:map/:setup` | **Ghost Round Viewer** | Round selector (medoid + closest evidence rounds), **0–25 s** timeline with play/pause, 0.5×/1×/2× speed, keyboard (`Space`, `←` `→`), cast pins on the scrubber; animates setup casts (placed ◆ / thrown ●), facing/launch vector, pulse ring, round-start standing pips, plant marker (context), site anchors on our data-derived schematic map. Tracking precision badge (`5 Hz` vs `1 Hz`), round facts, clickable cast log, round-start standing list, reconstruction honesty note. |
+| `#/counter/:team/:map` | **Counter-Strat Compiler** | Recommended attack callout (`HIT B SITE`, exposure 0–100 + tier), site exposure cards (`thin / balanced / stacked`, attacker plant wins with Wilson CI, utility cover), **32×32 Gap Map** with layer switch (`Gap / Traffic / Coverage / Clear spots`) drawn over the schematic map, top uncovered `gap_lanes` (labelled *straight-line corridor estimate*), **Clear Spots** table (`[n=…]`, purpose, clears, vs setup, attacker win rate, mean cast time) linked to the map on hover, evidence ledger of every claim with `[n=…]`, method & sources. |
+| `#/card/:team/:map` | **Printable Scout Card** | Clean 1-page A4 sheet (white paper on dark desk) with header, headline, recommended site, top setups table, gap map + top lanes, clear spots, coverage strip, evidence ledger, footer. `@media print` hides the app chrome → 1 A4 page (`window.print()` → Save as PDF). Verified with Playwright `page.pdf({format:'A4'})`: **1 page**. |
+| `#/selfscout` | **Self-Scout Mirror** | Predictability alerts (real / likely habits in our own defence) + Cloud9 (9 maps) and Cloud9 GC (6 maps) side by side using the identical engine: per-map row with setup, frequency, verdict, exposed site score and Playbook / Counter / Ghost links. |
 
-## Rules for UI copy
+Empty and error states are designed: loading panel, data-link error with retry, "no named setup" cards, "no gap lane / no clear spot" notes, and a missing-route panel.
 
-- English only (judges). No jargon without a number next to it.
-- Every statistic carries `n=…`; estimates are labelled "est." with an uncertainty ring.
-- No Riot/Cloud9/JetBrains logos beyond factual text mentions; original visual identity.
-- Empty/error states are designed, not afterthoughts.
+## Data the app reads (`public/packs/`, generated by `pipeline/`)
+
+| File | Used by |
+|---|---|
+| `index.json` | landing, navigation, map anchors (`maps[].sites/spawns`), pool stats |
+| `maps_geometry.json` | schematic footprints + calibrated site/spawn anchors for every map (drawn in SVG, **not** Riot minimap artwork) |
+| `scout_cards/<slug>/<map>.json` | playbook, ghost (setup context), counter, self-scout, print card |
+| `ghost/<slug>/<map>.json` | Ghost Round viewer — **bounded demo excerpt** (≤3 setups × ≤3 rounds, 10 standing rows, ≤24 casts; see `pipeline/ghost_samples.py`) |
+| `selfscout.json` | Self-Scout Mirror index |
+
+Every statistic rendered comes from these files; nothing is fabricated client-side. Copy carries `n=…`, CI and verdicts next to each number, and estimates are labelled (thrown utility = launch point; gap lanes = straight-line corridor estimate; schematic map = data-derived footprint).
+
+### Ghost excerpt tuple schema (compact to keep the excerpt small)
+
+```
+standing row: [side("d"|"a"), agent, player, u, v]
+cast row:     [t_s, agent, player, ability, kind("placed"|"thrown"), u, v, aim_u, aim_v, precision, quality]
+plant:        [u, v, site] | null
+```
+
+`aim_u/aim_v` is the unit horizontal facing/launch vector in UV axes. Keys are documented inside each file (`columns`) and the notice string cites starter-repo licence §4(b).
+
+## Source layout
+
+```
+src/
+  main.tsx              fonts + styles + mount
+  App.tsx               hash-route switch → 6 screens
+  styles.css            design tokens + all components + print CSS
+  lib/
+    types.ts            pack type contracts
+    data.ts             fetch cache, useAsync, team helpers
+    router.ts           parseHash / useRoute / paths
+    format.ts           verdicts, flags, precision, tier, % formatting
+    abilities.ts        agent + ability display names, purpose labels
+    heat.ts             32×32 value raster → data-URL heat layer + ramps
+  components/
+    Shell.tsx           TopBar, Footer, Crumb, SectionHead, state panels
+    MapSchematic.tsx    SVG schematic map (footprint, sites, spawns, heat, overlays)
+    Bits.tsx            VerdictPill, WilsonBar, ExposureBar, ConfidencePanel, …
+  screens/
+    Landing.tsx  Playbook.tsx  GhostRound.tsx  Counter.tsx  SelfScout.tsx  ScoutCard.tsx
+```
+
+## Visual system
+
+- **Aesthetic:** broadcast tactical console — graphite slate (`#060a10` / `#0c141f`), Cloud9 blue `#00AEEF`, telemetry amber `#FFB020` (defender / setup casts), red `#FF5D4D` (attacker / thin exposure), green `#2EE6A8` (real habit / stacked). Fine dot-grid map frames, diamond site anchors, corner brackets on the featured card.
+- **Type:** Barlow Condensed 700/800 for display (uppercase, tight), IBM Plex Sans for copy, JetBrains Mono for every number/tag/label.
+- **Accessibility:** semantic headings, `role="slider"` scrubber with keyboard support, `aria-label`s on icon-only controls, visible focus ring, `title` tooltips on map markers (agent, player, cast time, tracking).
+
+## Local QA (Playwright)
+
+Screenshots were taken against the production build (`dist/`) at **1440×900** and **390×844** across all screens + print media, with console/page-error/HTTP-404 capture and overflow checks. The QA report (zero errors on real routes, zero horizontal document overflow) and the commit only include the best 5 screenshots under `docs/screenshots/`.
+
+Rules for UI copy kept from the project brief: English only (judges), no jargon without a number next to it, every statistic carries `n=…`, estimates labelled "est."/"corridor estimate", no Riot/Cloud9/JetBrains logos beyond factual text mentions.

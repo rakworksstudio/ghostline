@@ -25,7 +25,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from . import common, counter as counter_mod, dataset, emit, playbook as playbook_mod
+from . import (common, counter as counter_mod, dataset, emit, ghost_samples,
+               playbook as playbook_mod, schematic)
 
 DEFAULT_OUT = common.REPO_ROOT / "web" / "public" / "packs"
 
@@ -75,7 +76,8 @@ def _pool_numbers(derive_dir) -> dict:
 
 
 def build(out_dir=None, derive_dir=None, playbook: dict | None = None,
-          counter: dict | None = None, calibration: dict | None = None) -> dict:
+          counter: dict | None = None, calibration: dict | None = None,
+          extras: bool = True) -> dict:
     t0 = time.time()
     out_root = Path(out_dir) if out_dir is not None else DEFAULT_OUT
     derive_dir = Path(derive_dir) if derive_dir is not None else common.derive_dir()
@@ -94,6 +96,7 @@ def build(out_dir=None, derive_dir=None, playbook: dict | None = None,
     largest_card = (0, None)
     index_teams: list[dict] = []
     selfscout_index: list[dict] = []
+    cards_written: dict[tuple[str, str], dict] = {}
 
     for tid, team_obj in teams.items():
         slug = slugs[tid]
@@ -104,6 +107,7 @@ def build(out_dir=None, derive_dir=None, playbook: dict | None = None,
             card = entry["scout_card"]
             card_path = out_root / "scout_cards" / slug / f"{map_name}.json"
             written = emit.write_pack(card_path, card)
+            cards_written[(slug, map_name)] = card
             total_bytes += written
             card_count += 1
             if card.get("self_scout"):
@@ -169,6 +173,21 @@ def build(out_dir=None, derive_dir=None, playbook: dict | None = None,
         "teams": selfscout_index,
     })
 
+    extras_stats: dict = {}
+    if extras:
+        # Data-derived schematic footprints + bounded Ghost Round demo excerpts
+        # (see pipeline/schematic.py and pipeline/ghost_samples.py).
+        geo = schematic.build_geometry(derive_dir, calibration=calibration)
+        geo_bytes = emit.write_pack(out_root / "maps_geometry.json", geo)
+        ghost_stats = ghost_samples.build_ghost_packs(
+            out_root, cards_written, derive_dir=derive_dir, calibration=calibration)
+        extras_stats = {
+            "schematic_maps": len(geo["maps"]), "schematic_bytes": geo_bytes,
+            "ghost_files": ghost_stats["files"], "ghost_rounds": ghost_stats["rounds"],
+            "ghost_bytes": ghost_stats["bytes"],
+        }
+        total_bytes += geo_bytes + ghost_stats["bytes"]
+
     return {
         "out_dir": str(out_root),
         "generated_at": generated_at,
@@ -181,6 +200,7 @@ def build(out_dir=None, derive_dir=None, playbook: dict | None = None,
         "largest_card_bytes": largest_card[0],
         "largest_card_path": largest_card[1],
         "seconds": round(time.time() - t0, 1),
+        **extras_stats,
     }
 
 
@@ -188,8 +208,10 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Build GHOSTLINE aggregate web packs")
     ap.add_argument("--out", default=str(DEFAULT_OUT))
     ap.add_argument("--derive", default=None)
+    ap.add_argument("--no-extras", action="store_true",
+                    help="skip schematic footprints and Ghost Round excerpts")
     args = ap.parse_args(argv)
-    result = build(out_dir=args.out, derive_dir=args.derive)
+    result = build(out_dir=args.out, derive_dir=args.derive, extras=not args.no_extras)
     print(json.dumps(result, indent=1))
     return 0
 

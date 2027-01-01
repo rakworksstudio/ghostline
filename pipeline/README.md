@@ -23,6 +23,9 @@ Python 3.12 (+ `zstandard`, `numpy`). Reads the official GRID starter repo from 
 | `counter.py` | ✅ Day 5 | site exposure scores · Gap Map rasters + uncovered lanes · Clear Spots · printable one-page **Scout Card** JSON (opponents + **Self-Scout Mirror** for Cloud9 / Cloud9 GC) |
 | `emit.py` | ✅ Day 5 | aggregate-pack guard: refuses raw GRID fields, per-cast row shapes, non-round-ref evidence rows |
 | `build_pack.py` | ✅ Day 5 | writes `web/public/packs/{index.json,selfscout.json,scout_cards/<team>/<map>.json}` (246 cards, 6.3 MB) |
+| `schematic.py` | ✅ Day 6 | data-derived schematic map footprints (occupancy → blur → threshold → marching squares → simplified UV contours) + site/spawn anchors → `web/public/packs/maps_geometry.json` (13 maps, 41 KB) |
+| `ghost_samples.py` | ✅ Day 6 | bounded Ghost Round demo excerpts (max 3 setups × 3 rounds per team–map: medoid + 2 closest evidence rounds, 10 standing rows, ≤24 cast rows) → `web/public/packs/ghost/<slug>/<map>.json` (232 files, 1,591 rounds, 1.54 MB) |
+| `emit.py` (ghost guard) | ✅ Day 6 | `write_ghost_excerpt` / `validate_ghost_excerpt`: the only writer allowed to emit per-round positions; enforces the excerpt bounds and the raw-key ban |
 
 ## Commands
 
@@ -41,8 +44,10 @@ python -m pipeline.playbook --print                       # Day-3 Playbook -> .d
 python -m pipeline.playbook --team 79 --map lotus --print # one group
 python -m pipeline.counter --print                        # Day-5 counter packs -> .derive/counter.json
 python -m pipeline.counter --team 3429 --map lotus --print
-python -m pipeline.build_pack --out web/public/packs      # Day-5 aggregate packs (validated)
-python -m pytest -q pipeline/tests                        # 65 unit + integration tests
+python -m pipeline.build_pack --out web/public/packs      # Day-5/6 packs: cards + index + selfscout + maps_geometry + ghost excerpts
+python -m pipeline.schematic                              # (or alone) data-derived schematic footprints -> maps_geometry.json
+python -m pipeline.ghost_samples --out web/public/packs   # (or alone) bounded Ghost Round excerpts -> ghost/<slug>/<map>.json
+python -m pytest -q pipeline/tests                        # 69 unit + integration tests
 bash scripts/check_no_data_leak.sh                        # must print nothing
 ```
 
@@ -62,6 +67,8 @@ bash scripts/check_no_data_leak.sh                        # must print nothing
 - `index.json` — pool numbers, map calibration metadata (`uv`, site/spawn anchors), team index with links to cards.
 - `scout_cards/<slug>/<map>.json` — the Scout Card: `team, map, self_scout (true for Cloud9 id 79 / Cloud9 GC id 3429), scope, headline, top_setups[≤3]{confidence, items, medoid, evidence_rounds}, other_setups[], site_exposure[], recommended_site/reason, gap_map{grid_n, coverage[], traffic[], gap[], gap_lanes[]}, clear_spots[], claims[], confidence_method`.
 - `selfscout.json` — Cloud9 / Cloud9 GC Self-Scout Mirror card index.
+- `maps_geometry.json` — per-map schematic `footprint` (simplified UV contour loops derived from all casts, plants and round-start positions — **not** Riot wall geometry), calibrated `sites` / `spawns` anchors, source counts, method.
+- `ghost/<slug>/<map>.json` — **bounded demo excerpt** allowed by the starter-repo licence §4(b): per top setup ≤3 rounds (medoid + 2 highest-similarity evidence rounds). Tuple schema: `standing [side,agent,player,u,v]`, `casts [t,agent,player,ability,kind,u,v,aim_u,aim_v,precision,quality]` (`aim_*` = unit facing/launch vector, not a landing point), `plant [u,v,site] | null`. Guarded by `emit.validate_ghost_excerpt` (no raw keys; caps 3 setups × 3 rounds, 10 standing, 24 casts).
 
 ## Verified numbers (2027-01-01, Days 1–5)
 
@@ -73,6 +80,8 @@ Pool: 182 valid series (of 188) · 441 games · **9,144 rounds** · 6,248 plants
 **Day 4 Confidence Engine** over all 1,266 named setups: `noise` 616 · `mixed` 444 · `likely_habit` 126 · `real_habit` 80. Flags: low-precision-dominant 712, single-match concentration 674, split-half unstable 637, rare-share 603, patch drift 65. Example drift catch: Cloud9 Lotus Setup A was 29.6% of rounds on patch 10.00 and 1.4% on patch 11.00 → flagged `patch_drift`, verdict `mixed`.
 
 **Day 5 Counter-Strat** (246 cards, teams 37, grid 32×32): **15 Self-Scout Mirror cards** (Cloud9 9 maps, Cloud9 GC 6 maps) · 1,153 gap lanes · 1,012 clear spots (all from real attacker casts). Example: Sentinels on Lotus — B site **exposure 74.8/100 (thin)**, attackers won 12/24 planted rounds, setup utility covers 5% of defence rounds; top Gap lane `lower-right approach to B site` (gap 100, coverage 3.8%, 31 planted rounds through the corridor); clear spots `poison-cloud` (vision, 7 rounds, xy 3388/2705) and `fault-line` (destroy, 6 rounds, xy 2433/−892). Packs: 246 cards + index + selfscout = **6.26 MB** committed JSON.
+
+**Day 6 Web data extras** (`schematic.py`, `ghost_samples.py`): 13 schematic footprints (41 KB; occupancy 128² → 2-cell dilation → Gaussian σ 2.2 px → threshold 16 % of peak → island/hole cleanup → marching squares with zero-padded border → Douglas-Peucker 0.35 %) · 232 Ghost Round excerpt files / 1,591 sampled rounds / 1.54 MB (top setups only; 595 setups, 246 cards → 232 cards carry ≥1 top setup) · `pytest 69 passed`.
 
 Caveats kept in the UI/docs: cast position ≈ placement for `placed` utility; thrown utility positions are launch points (not landing points); Gap Map traffic corridors are straight-line attacker-spawn→plant **estimates** because GRID has no wall geometry; 2025 VCT Americas tracking is 1 Hz (weighted 0.5) vs 5 Hz in 2026 GC (weighted 1.0).
 

@@ -272,3 +272,15 @@ work/cloud9-jetbrains-2027/
     ├── fetch_data.sh            (데이터 클론 명령)
     └── check_no_data_leak.sh    (커밋 전 검사)
 ```
+
+
+---
+
+## 10. 진행 로그
+
+### 2027-01-01 — Day 6–8 로컬 빌드·시각 검수 완료 (공개 배포·영상·제출은 미실시)
+
+- `web/`: Vite 5.4 + React 18 + TypeScript 앱 완성(해시 라우팅, `base:'./'`). 5개 필수 화면 + 인쇄용 Scout Card(`#/card/:team/:map`, A4 1페이지) 구현: `#/` Team & Map Selector, `#/playbook/:team/:map`, `#/ghost/:team/:map/:setup`, `#/counter/:team/:map`, `#/selfscout`. `npm run build`(tsc --noEmit + vite build) 무경고 성공.
+- 데이터 확장(집계 유지 + 라이선스 §4(b) 소량 발췌): `pipeline/schematic.py` → `maps_geometry.json`(13맵, 41KB, 전 cast·plant·라운드시작 위치에서 유도한 자체 스키매틱 윤곽 — Riot 미니맵 아트 미사용), `pipeline/ghost_samples.py` → `ghost/<slug>/<map>.json`(232파일 · 1,591 라운드 · 1.54MB, 상위 셋업 595개 × 최대 3라운드: medoid + 유사도 상위 2; `emit.validate_ghost_excerpt`로 3×3·standing 10·casts 24 상한 강제). 팩 합계 8.8MB/481파일. `pytest 69 passed`, `scripts/check_no_data_leak.sh` 통과.
+- Playwright 실제 스크린샷 검수(1440×900 · 390×844, 5화면 + 인쇄 매체): 실 라우트 콘솔 에러 0 · 404 0(존재하지 않는 라우트의 설계된 에러 상태 1건만 의도적 404) · 문서 가로 넘침 0 · Scout Card PDF 1페이지(A4) 확인. 지적·수정: 스키매틱 경계 열림(보더 패딩으로 contour 닫음), 짧은 뷰포트에서 Ghost 타임라인 접힘(스테이지 높이 49vh + 범례 오버레이), 라벨 잘림(anchor), eyebrow 구분자/복수형, 인쇄 카드 표 오버플로·타입 크기.
+- 다음(Day 8 후반~10): 공개 배포 승인(E) → 데모 URL, 3분 영상(D), GitHub 공개 푸시(C), Devpost 제출(F).
