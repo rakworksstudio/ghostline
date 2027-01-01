@@ -3,7 +3,7 @@
 **Play their setup before they do.**
 Opponent defensive-playbook reconstruction and counter-strat compiler for VALORANT coaches — built with JetBrains Junie for **Cloud9 × JetBrains: Sky's The Limit 2026** (Category 1: VAL/GC Tactical Scouting).
 
-> Status: Day 1–2 done (2027-01-01) — 182-series ingest (441 games, 9,144 rounds, 17,271 setup casts, 0 mismatches vs `meta/games.csv`), map calibration on 13 maps, Ghost Round timeline builder. Web app, aggregate packs, live demo URL and video come next; see `PLAN.md` and `pipeline/README.md`.
+> Status: **Day 1–5 done (2027-01-01)** — 182-series ingest (441 games, 9,144 rounds, 17,271 setup casts, 0 mismatches vs `meta/games.csv`), map calibration on 13 maps, Ghost Round timeline builder, **Playbook** (1,266 named setups across 270 team–map defence groups), **Confidence Engine** (Wilson / split-half / concentration / precision / patch drift → 80 `real_habit` setups), **Counter-Strat Compiler + Self-Scout Mirror** (246 Scout Cards, 15 for Cloud9 / Cloud9 GC) and committed aggregate packs in `web/public/packs/` (6.3 MB). Web app, live demo URL and video come next; see `PLAN.md` and `pipeline/README.md`.
 
 ## What it does
 
@@ -34,7 +34,11 @@ export STL_DATA_DIR=../stl-hackathon-2026-grid-starter
 python -m pipeline.build_derive --workers 8      # 182 series -> rounds, setup casts, verify report (~90 s)
 python -m pipeline.mapcal                        # anchor-checked minimap calibration
 python -m pipeline.timeline --sample 12          # Ghost Round samples
-python -m pytest -q pipeline/tests               # 22 tests
+python -m pipeline.build_attack_casts --workers 4 # attacker entry/clear casts (~71 s)
+python -m pipeline.playbook                      # Day-3 setup clusters (.derive/playbook.json)
+python -m pipeline.counter                       # Day-5 counter-strat + Scout Cards (.derive/counter.json)
+python -m pipeline.build_pack --out web/public/packs # aggregate packs (validated, aggregates only)
+python -m pytest -q pipeline/tests               # 65 tests
 
 # 3) run the web app
 cd web && npm install && npm run dev
@@ -57,6 +61,7 @@ cd web && npm install && npm run dev
 ```
 pipeline/   Python data pipeline (zstd streaming, no raw data in repo)
 web/        Vite + React + TypeScript app (SVG/Canvas map, static build)
+web/public/packs/  committed aggregate packs: index.json, selfscout.json, scout_cards/<team>/<map>.json
 docs/       rubric map, data notes, submission checklist
 drafts/     Devpost text, video script, AI workflow story
 .junie/     JetBrains Junie project configuration (committed as evidence)

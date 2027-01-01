@@ -13,12 +13,16 @@
 - What Junie did: **Task 1** — `pipeline/timeline.py` (Ghost Round timeline builder) +
   `pipeline/tests/test_timeline.py`, session `session-270101-123040-1uok`
   (`.junie-logs/run1_*`); **Task 2** — `pipeline/tests/test_mapcal.py` (107 lines of map
-  calibration tests), session `session-270101-123422-1g20` (`.junie-logs/run2_*`).
-  More tasks to be added on Days 3–8.
+  calibration tests), session `session-270101-123422-1g20` (`.junie-logs/run2_*`);
+  **Task 3** — `pipeline/tests/test_confidence.py` (130 lines, confidence engine unit
+  tests), session `session-270101-124646-xdlh` (`.junie-logs/run3_*`); **Task 4** —
+  `pipeline/tests/test_playbook.py` (154 lines, setup clustering unit + real-data
+  integration tests), session `session-270101-124810-1x4p` (`.junie-logs/run4_*`).
+  More tasks to be added on Days 6–8.
 - What the human did: product decisions, data-license rules, data-contract fixes
   (Day 1 pipeline and Day 2 calibration), final review, approvals.
-- Cost: **$0.1925** OpenAI BYOK total (probe $0.0412 + task 1 $0.0963 + task 2 $0.0550) — ledger in
-  `.junie-logs/README.md`.
+- Cost: **$0.3185** OpenAI BYOK total (probe $0.0412 + task 1 $0.0963 + task 2 $0.0550
+  + task 3 $0.0546 + task 4 $0.0714) — ledger in `.junie-logs/README.md`.
 
 ## Setup that made Junie effective (`.junie/`)
 
@@ -37,7 +41,9 @@
 | 2027-01-01 12:19 | BYOK probe (OpenAI, `gpt-6.2-sol`) | “reply READY” | route works, $0.0412 |
 | 2027-01-01 12:30–12:32 | **Task 1**: Ghost Round timeline builder (`gpt-6.1-terra`, effort low) | Read `AGENTS.md`, `.junie/playbook.md`, its `grid-valorant` skill and the pipeline modules; wrote `pipeline/timeline.py` (144 lines) + `pipeline/tests/test_timeline.py` (80 lines); ran pytest (22 passed), leak check, both CLI modes | `session-270101-123040-1uok`, $0.0963, transcript + diff in `.junie-logs/run1_*` |
 | 2027-01-01 12:34–12:35 | **Task 2**: map calibration tests (`gpt-6.1-terra`, effort low) | Read `pipeline/mapcal.py` + test conventions; wrote `pipeline/tests/test_mapcal.py` (107 lines); ran pytest (28 passed) and leak check | `session-270101-123422-1g20`, $0.0550, `.junie-logs/run2_*` |
-| 2027-01-02+ | Days 3–8 | _to fill_ | — |
+| 2027-01-01 12:46–12:47 | **Task 3**: confidence engine tests (`gpt-6.1-terra`, effort low) | Read `pipeline/confidence.py`; wrote `pipeline/tests/test_confidence.py` (130 lines: Wilson, two-proportion z, effective n, verdicts, concentration, precision weighting, patch drift, ordering, determinism); ran pytest and **reported a real production bug** its test exposed (`wilson_interval(10,10)[1] == 0.9999999999999999` instead of `1.0`) without touching the protected file | `session-270101-124646-xdlh`, $0.0546, `.junie-logs/run3_*`; human then fixed the boundary clamp → 40 passed |
+| 2027-01-01 12:48–12:49 | **Task 4**: playbook clustering tests (`gpt-6.1-terra`, effort low) | Read `pipeline/playbook.py` + `confidence.py`; wrote `pipeline/tests/test_playbook.py` (154 lines: roles, UV tolerance, similarity/role weight, deterministic clustering, synthetic `build_group`, lookup, real Cloud9 / Cloud9 GC Lotus integration); suite 54 passed, leak check clean | `session-270101-124810-1x4p`, $0.0714, `.junie-logs/run4_*` |
+| 2027-01-02+ | Days 6–8 | _to fill_ | — |
 
 ## Problems Junie solved (real excerpts)
 
@@ -46,8 +52,20 @@
    `build_timeline(round_rec, casts, calibration)` with UV conversion, nearest-site plant
    matching and two CLI modes, plus a synthetic unit test and a real-round integration test
    (its own transcript ends with `22 passed`). Full diff: `run1_junie_diff.patch`.
-2. _to fill with the next real session._
-3. _to fill._
+2. **Confidence engine boundary bug (Task 3, `session-270101-124646-xdlh`).** The task
+   prompt asked for `wilson_interval(10, 10)[1] == 1.0`. Junie's own run ended with
+   `39 passed, 1 failed` and it reported the cause instead of relaxing the assertion:
+   *"the upper Wilson bound is `0.9999999999999999`, not exactly `1.0`"* — and noted it
+   could not edit the production file under the task rules. The human fixed
+   `pipeline/confidence.py` to clamp floating-point noise at the exact 0.0 / 1.0
+   boundaries; the suite then passed 40/40. Evidence: `run3_transcript.md`,
+   `run3_confidence_tests.json` (`result`), `run3_junie_diff.patch`.
+3. **Playbook clustering tests against real Cloud9 data (Task 4, `session-270101-124810-1x4p`).**
+   From the prompt alone Junie built synthetic signatures for the 2.5 m UV tolerance,
+   the 0.15 role weight and the deterministic leader+medoid clustering, then added an
+   integration test that builds the real Cloud9 and Cloud9 GC Lotus groups from
+   `.derive/` and asserts cluster naming/order/counts and determinism — 54 passed,
+   leak check clean. Evidence: `run4_transcript.md`, `run4_playbook_tests.json`.
 
 ## What the human decided (not delegated)
 

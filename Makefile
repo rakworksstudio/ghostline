@@ -3,7 +3,7 @@
 STL_DATA_DIR ?= ../stl-hackathon-2026-grid-starter
 export STL_DATA_DIR
 
-.PHONY: help probe test leak-check derive calibrate preview timeline data web
+.PHONY: help probe test leak-check derive calibrate preview timeline attack-casts playbook counter pack data web
 
 help:
 	@echo "make probe      # smoke test on two Cloud9 series (needs data: scripts/fetch_data.sh c9)"
@@ -13,7 +13,10 @@ help:
 	@echo "make calibrate  # Day-2 map calibration -> .derive/calibration.json"
 	@echo "make preview    # Day-2 calibration overlay contact sheet -> .derive/mapimg/"
 	@echo "make timeline   # Day-2 Ghost Round samples -> .derive/ghost_rounds/"
-	@echo "make data       # Day-3+ web packs (build_pack.py not built yet)"
+	@echo "make attack-casts # Day-5 attacker entry/clear casts -> .derive/attack_casts.jsonl.gz"
+	@echo "make playbook   # Day-3 setup clusters -> .derive/playbook.json"
+	@echo "make counter    # Day-5 counter-strat + Scout Cards -> .derive/counter.json"
+	@echo "make pack       # aggregate web packs -> web/public/packs/"
 	@echo "make web        # dev server for the web app (Day 6+)"
 
 probe:
@@ -37,9 +40,23 @@ preview:
 timeline:
 	python3 -m pipeline.timeline --sample 12
 
+attack-casts:
+	python3 -m pipeline.build_attack_casts --workers 4
+
+playbook:
+	python3 -m pipeline.playbook
+
+counter:
+	python3 -m pipeline.counter
+
+pack:
+	python3 -m pipeline.build_pack --out web/public/packs
+
 data:
-	@test -f pipeline/build_pack.py || (echo "pipeline/build_pack.py not built yet (Day 3-5)"; exit 1)
-	python3 -m pipeline.build_pack --data "$(STL_DATA_DIR)" --out web/public/packs
+	python3 -m pipeline.build_derive --workers 8
+	python3 -m pipeline.mapcal
+	python3 -m pipeline.build_attack_casts --workers 4
+	python3 -m pipeline.build_pack --out web/public/packs
 
 web:
 	cd web && npm run dev

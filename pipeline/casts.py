@@ -164,3 +164,85 @@ def extract_setup_casts(series_id: str, result: dict[str, Any]) -> dict[str, Any
         "in_grid_casts_seen": seen_in_grid,
         "in_grid_casts_joined": joined,
     }
+
+
+# --------------------------------------------------------- attacker entry casts
+#: Abilities that only move / heal / self-buff the attacker — excluded from the
+#: clear-utility pool because they do not clear or contest a defender setup.
+NON_ENTRY_ABILITIES: frozenset[str] = frozenset({
+    "tailwind", "gatecrash", "high-gear", "shrouded-step", "fakeout",
+    "nebula-dissipate", "refract", "ruse", "dimensional-drift", "fast-lane",
+    "from-the-shadows", "light-speed", "rendezvous", "updraft", "regrowth",
+    "healing-orb", "pick-me-up", "not-dead-yet", "resurrection", "saturate",
+})
+
+#: Attacker entry/clear window after freeze time (s) — slightly wider than the
+#: defender setup window because clearing utility comes after the first contact.
+CLEAR_WINDOW_S = 30.0
+
+
+def extract_attack_casts(series_id: str, result: dict[str, Any]) -> dict[str, Any]:
+    """Join one supplement to the reconstructed rounds of ``series_id`` and keep
+    attacker-side entry/clear utility casts (all abilities except movement/self
+    buffs) in ``0 <= t <= CLEAR_WINDOW_S`` after action start."""
+    rounds = {(r["game_id"], r["round"]): r for r in result["rounds"]}
+    event_round = result.get("event_round") or {}
+
+    gaps: list[float] = []
+    candidates: list[dict[str, Any]] = []
+
+    for rec in common.iter_supplement(series_id):
+        if not rec.get("in_grid"):
+            continue
+        gap = _median_frame_gap(rec)
+        if gap is not None and len(gaps) < 500:
+            gaps.append(gap)
+        key = event_round.get(rec.get("grid_event_id"))
+        if key is None:
+            continue
+        rnd = rounds.get(key)
+        if rnd is None or not rnd.get("action_start_ts"):
+            continue
+        pid = rec.get("player_id")
+        player = rnd["players"].get(pid)
+        if player is None or player.get("side") != "attacker":
+            continue
+        ability = rec.get("ability")
+        if not ability or ability in NON_ENTRY_ABILITIES:
+            continue
+        t = common.parse_ts(rec["occurred_at"]) - rnd["action_start_ts"]
+        if not (0.0 <= t <= CLEAR_WINDOW_S):
+            continue
+        resolved = resolve_cast_state(rec)
+        if resolved is None:
+            continue
+        (x, y, z, vx, vy, vz), source = resolved
+        team = rnd["teams"].get(player.get("team")) or {}
+        candidates.append({
+            "series_id": series_id,
+            "game_id": rnd["game_id"],
+            "round": rnd["round"],
+            "map": rnd["map"],
+            "player_id": pid,
+            "name": player.get("name"),
+            "character": player.get("character"),
+            "team_id": player.get("team"),
+            "team_name": team.get("name"),
+            "ability": ability,
+            "slot": rec.get("slot"),
+            "quality": rec.get("quality"),
+            "position_source": source,
+            "t": round(t, 3),
+            "x": round(x, 1), "y": round(y, 1), "z": round(z, 1),
+        })
+
+    median_gap = statistics.median(gaps) if gaps else None
+    precision = classify_precision(median_gap)
+    for c in candidates:
+        c["precision"] = precision
+    candidates.sort(key=lambda c: (c["game_id"], c["round"], c["t"], str(c["player_id"])))
+    return {
+        "casts": candidates,
+        "precision": precision,
+        "median_frame_gap_ms": median_gap,
+    }
