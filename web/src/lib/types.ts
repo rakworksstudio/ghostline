@@ -123,8 +123,16 @@ export interface PrecisionInfo {
   warning: boolean;
 }
 
+export interface PatchRow {
+  patch: string;
+  n: number;
+  hits: number;
+  share: number;
+}
+
 export interface PatchInfo {
-  patches: string[];
+  /** One row per patch in the card window — the pipeline emits objects, not bare ids. */
+  patches: PatchRow[];
   drift: boolean | null;
   z: number | null;
   p_value: number | null;
@@ -132,8 +140,8 @@ export interface PatchInfo {
   share_late: number | null;
   n_early: number;
   n_late: number;
-  latest_patch: string;
-  latest_share: number;
+  latest_patch: string | null;
+  latest_share: number | null;
 }
 
 export interface Confidence {

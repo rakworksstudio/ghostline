@@ -1,4 +1,4 @@
-import type { Verdict } from './types';
+import type { PatchRow, Verdict } from './types';
 
 export function pct(x: number | null | undefined, digits = 0): string {
   if (x === null || x === undefined || Number.isNaN(x)) return '—';
@@ -161,6 +161,18 @@ export function tierMeta(tier: string): { label: string; tone: 'bad' | 'warn' | 
     default:
       return { label: tier, tone: 'ok', blurb: '' };
   }
+}
+
+/** Patch ids for a confidence panel, e.g. "12.11, 13.01". Rows are objects — never join the rows directly. */
+export function patchList(patches: PatchRow[] | null | undefined): string {
+  if (!patches || patches.length === 0) return '—';
+  return patches.map((p) => p.patch).join(', ');
+}
+
+/** Per-patch breakdown for the tooltip, e.g. "13.01: 4/11 (36%)". */
+export function patchBreakdown(patches: PatchRow[] | null | undefined): string {
+  if (!patches || patches.length === 0) return 'No patch rows';
+  return patches.map((p) => `${p.patch}: ${p.hits}/${p.n} (${pct(p.share)})`).join(' · ');
 }
 
 export function humanList(items: string[], max = 3): string {

@@ -4,6 +4,8 @@ import {
   ci95,
   flagLabel,
   flagTone,
+  patchBreakdown,
+  patchList,
   pct,
   precisionMeta,
   SPLIT_STATUS,
@@ -203,15 +205,15 @@ export function ConfidencePanel({
             weighted share {pct(prec.weighted_share, 1)} (CI {ci95(prec.weighted_wilson95)}) · n<sub>eff</sub> {prec.effective_n.toFixed(1)}
           </div>
         </div>
-        <div className="conf-cell conf-cell--wide">
+        <div className="conf-cell conf-cell--wide" title={patchBreakdown(patch.patches)}>
           <div className="conf-cell-k">PATCH DRIFT</div>
           {patch.drift === null ? (
             <div className="conf-cell-s">
-              Not testable — patches {patch.patches.join(', ') || '—'} · latest patch {patch.latest_patch}: {pct(patch.latest_share, 1)} ({patch.n_early} early vs {patch.n_late} late rounds)
+              Not testable — patches {patchList(patch.patches)} · latest patch {patch.latest_patch ?? '—'}: {pct(patch.latest_share, 1)} ({patch.n_early} early vs {patch.n_late} late rounds)
             </div>
           ) : (
             <div className="conf-cell-s">
-              {patch.drift ? 'Significant drift' : 'No significant drift'} · early {pct(patch.share_early ?? 0, 1)} ({patch.n_early}) vs late {pct(patch.share_late ?? 0, 1)} ({patch.n_late}) · z {patch.z?.toFixed(2) ?? '—'}, p {patch.p_value?.toFixed(3) ?? '—'} · patches {patch.patches.join(', ')}
+              {patch.drift ? 'Significant drift' : 'No significant drift'} · early {pct(patch.share_early ?? 0, 1)} ({patch.n_early}) vs late {pct(patch.share_late ?? 0, 1)} ({patch.n_late}) · z {patch.z?.toFixed(2) ?? '—'}, p {patch.p_value?.toFixed(3) ?? '—'} · patches {patchList(patch.patches)}
             </div>
           )}
         </div>
