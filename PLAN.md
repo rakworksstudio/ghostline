@@ -33,7 +33,7 @@
 | GRID 데이터 | 공개 레포 `github.com/cloud9esports/stl-hackathon-2026-grid-starter` (1.4GB, 파일당 ≤3MB). **GRID 가입·API 키·Cloud9 가입 불필요** — 공개 샘플이 곧 공식 데이터 전체. VAL 857 series/2,081 games + `val-ability-supplements` 856개(캐스트 위치·시선·속도 보강), LoL 745 series/1,741 games, `meta/` CSV 6종. 카테고리 1~3 모두 GRID는 선택 사항(있으면 유리). |
 | 데이터 라이선스 | 해커톤 기간 내 프로젝트 빌드·심사 데모 용도만. **원본·파생 추출물 커밋 금지**(비공개 레포도 금지), 재배포/미러/상업·베팅 이용 금지, 해커톤 종료 후 사용 금지. **집계 결과·코드·차트·스크린샷은 커밋 가능**, 심사 데모용 소량 발췌 허용. 반드시 클론을 프로젝트 밖에 두고 `STL_DATA_DIR`로 참조. |
 | 제출물 | ① 공개 GitHub 레포(소스·에셋·실행법 + 루트에 오픈소스 LICENSE, About에 감지) ② 동작 데모 URL(웹이면 URL 하나; 심사 기간 2/3까지 무료·제한 없음) ③ 영문 텍스트 설명(기능 + JetBrains 도구별 역할) ④ Methodology write-up ⑤ **공개 YouTube ≤3분 데모 영상**(제3자 상표·저작권 음악 금지) ⑥ 카테고리 1개 ⑦ (Bonus) 워크플로 스토리 URL. 모든 제출물 영문. |
-| 심사 | Stage 1 pass/fail(테마 적합 + JetBrains 도구 사용) → Stage 2 **동일 가중 5기준**(아래) → 동점 시 기준 순서대로 tie-break. AI 기반 분석 병용 가능. |
+| 심사 | Stage 1 pass/fail(테마 적합 + JetBrains 도구 사용) → Stage 2 **동일 가중 5기준**(아래) → 동점 시 기준 순서대로 tie-break. AI 기반 분석 병용 가능. 심사위원은 프로젝트를 직접 실행하지 않아도 되고 **텍스트·이미지·영상만으로 심사할 수 있음** → 영상·스크린샷·설명문이 자체로 완결돼야 함. |
 | 심사 기준(가중치 동일) | 1. Technological Implementation 2. Design 3. Potential Impact 4. Quality of the Idea 5. Presentation |
 | 심사위원 | Cloud9 8명: Jack Etienne(CEO·공동창업자), Christian Rivera(LoL 헤드코치), Johnny Pulatie(AGM), Halee Mason(VP BD & Tech), Julien Cheng(SWE Manager), Dhruv Bhanderi(AI Engineer), Topher Miller(Partnership), Andrew La(Events) / JetBrains 5명: Artem Savelev(ML Engineer), Egor Kharitonenko(SWE), Pedro Calção(Software Architect), Roman Prokashev, Aleksandra Krupskaya. |
 
@@ -243,6 +243,7 @@ STL_DATA_DIR (실제 클론, argv/env)
 ```
 work/cloud9-jetbrains-2027/
 ├── PLAN.md                      ← 이 문서 (마스터 플랜)
+├── Makefile                     (probe / test / leak-check / data / web — 샌드박스엔 make 미설치, 명령은 직접 실행)
 ├── README.md                    (영문 공개 레포 README 초안)
 ├── LICENSE                      (MIT)
 ├── .gitignore                   (GRID 데이터 차단)
@@ -254,13 +255,15 @@ work/cloud9-jetbrains-2027/
 │   └── skills/grid-valorant/SKILL.md (GRID VAL 데이터 스킬)
 ├── pipeline/
 │   ├── probe_rounds.py          (작동 검증된 Day-0 프로브)
+│   ├── tests/test_probe.py      (pytest 3건 통과 — 데이터 없으면 통합테스트 skip)
 │   ├── requirements.txt
 │   └── README.md                (파이프라인 단계·스키마)
 ├── web/README.md                (프론트 화면·상태 설계)
 ├── docs/
 │   ├── RUBRIC_MAP.md            (영문 루브릭 매핑)
 │   ├── SUBMISSION_CHECKLIST.md  (제출 체크리스트)
-│   └── DATA_NOTES.md            (데이터 사실·함정·라이선스)
+│   ├── DATA_NOTES.md            (데이터 사실·함정·라이선스)
+│   └── AI_WORKFLOW.md           (Junie 증거 모음; 주간에 루트 AI_SHOWCASE.md로 승격)
 ├── drafts/
 │   ├── devpost-submission.md    (영문 제출문 초안)
 │   ├── demo-video-script.md     (3분 스토리보드·대본)

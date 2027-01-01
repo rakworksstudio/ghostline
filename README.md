@@ -31,7 +31,7 @@ cd ../stl-hackathon-2026-grid-starter && git sparse-checkout set --no-cone '/met
 cd ../ghostline
 pip install -r pipeline/requirements.txt
 STL_DATA_DIR=../stl-hackathon-2026-grid-starter python pipeline/probe_rounds.py 2972936   # smoke test
-make data      # full pipeline (added Day 1)
+STL_DATA_DIR=../stl-hackathon-2026-grid-starter python -m pipeline.build_pack --out web/public/packs   # full pipeline (Day 1+)
 
 # 3) run the web app
 cd web && npm install && npm run dev
