@@ -70,7 +70,7 @@ Mobile (390×844) captures, the full Counter-Strat page and the Scout Card PDF a
 
 - Match data: official **GRID** starter repository for Sky's The Limit 2026 (`cloud9esports/stl-hackathon-2026-grid-starter`), © GRID eSports GmbH and Riot Games, Inc. Its license allows use **only** to build and demo this hackathon project during the hackathon, forbids redistribution, and forbids committing data files or derived extracts. This repository contains **code and aggregates only**; `.gitignore` and `scripts/check_no_data_leak.sh` enforce it.
 - VALORANT and League of Legends are trademarks of Riot Games, Inc. This project is not endorsed by Riot Games.
-- Our code: MIT (see `LICENSE`).
+- Our code: MIT (see `LICENSE`). That licence covers GHOSTLINE's own source code and original assets only; it does not cover GRID match data or Riot Games game assets, which are not redistributed in this repository.
 
 ## Repo layout
 
