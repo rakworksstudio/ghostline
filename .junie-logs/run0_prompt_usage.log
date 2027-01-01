@@ -1,0 +1,1 @@
+2027-01-01 12:19:57.719 [JunieMain] INFO  JuniePromptUsage - prompt=1 tokens=67861 cost=0.0412 credits text="Reply with the single word READY and nothing else. Do not use any tools."
