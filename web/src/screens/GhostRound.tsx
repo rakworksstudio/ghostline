@@ -127,9 +127,14 @@ export function GhostRound({ slug, map, setup: setupParam }: { slug: string; map
   const indexState = useAsync(loadIndex, []);
   const geoState = useAsync(loadGeometry, []);
   const cardState = useAsync(() => loadCard(slug, map), [slug, map]);
-  const ghostState = useAsync(() => loadGhost(slug, map).catch(() => null), [slug, map]);
+  const cardForGhost = cardState.data;
+  const ghostState = useAsync(() => {
+    // wait for the card; cards without a named setup have no ghost excerpt
+    if (!cardForGhost || cardForGhost.top_setups.length === 0) return null;
+    return loadGhost(slug, map).catch(() => null);
+  }, [slug, map, cardForGhost]);
 
-  const card = cardState.data;
+  const card = cardForGhost;
   const ghost: GhostPack | null = ghostState.data ?? null;
   const index = indexState.data;
   const geo = geoState.data;

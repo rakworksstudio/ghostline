@@ -52,13 +52,14 @@ export function useAsync<T>(loader: () => Promise<T> | null, deps: unknown[]): A
 
   useEffect(() => {
     let alive = true;
+    setData(null);
+    setError(null);
     const pending = loader();
     if (!pending) {
       setLoading(false);
       return;
     }
     setLoading(true);
-    setError(null);
     pending
       .then((value) => {
         if (!alive) return;
