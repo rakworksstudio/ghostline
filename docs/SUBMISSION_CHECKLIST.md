@@ -13,13 +13,13 @@ Source: `cloud9.devpost.com` (Requirements, `/rules`, `/details/submission-speci
 
 ## Required submission items (Devpost form)
 
-- [ ] **Code repository** — public GitHub repo; root `LICENSE` (MIT) visible in the About section; all source, assets, run instructions; `.junie/` committed as evidence.
-- [ ] **Working project** — live demo URL (GitHub Pages), free and unrestricted for judges until judging ends 2027-02-03 15:00 PST (2027-02-04 08:00 KST).
-- [ ] **Text description** — features + which JetBrains tools were used and what each did (English).
-- [ ] **Methodology write-up** — approach + how GHOSTLINE solves Category 1's problem (English).
-- [ ] **Demo video** — ≤3:00, public on YouTube, shows the project working on the device it was built for; no third-party trademarks, no copyrighted music (English narration/captions).
-- [ ] **Category** — Category 1 (VAL/GC): VALORANT Tactical Scouting, Utility Placement & Operator Profiler.
-- [ ] **Bonus (optional)** — direct URL to `AI_SHOWCASE.md` in the public repo (Bonus: Best AI-Powered Workflow Story).
+- [x] **Code repository** — public GitHub repo **https://github.com/rakworksstudio/ghostline** (pushed 2027-01-01); root `LICENSE` (MIT); all source, assets, run instructions; `.junie/` and `.junie-logs/` committed as evidence.
+- [x] **Working project** — live demo **https://ghostline-c94.pages.dev/** (Cloudflare Pages, free, no login), live Playwright QA 0 errors; keep it up through 2027-02-04 08:00 KST.
+- [x] **Text description** (draft) — `DEVPOST_DRAFT.md` (features + JetBrains tool and what it did, English).
+- [x] **Methodology write-up** (draft) — `DEVPOST_DRAFT.md` §3.
+- [ ] **Demo video** — file ready `downloads/ghostline-demo-en.mp4` (2:45.5, 1080p30, English narration + burned-in captions, recorded from the live site). Public YouTube upload pending user approval.
+- [x] **Category** — Category 1 (VAL/GC): VALORANT Tactical Scouting, Utility Placement & Operator Profiler.
+- [x] **Bonus (optional)** — direct URL https://github.com/rakworksstudio/ghostline/blob/main/AI_SHOWCASE.md (Bonus: Best AI-Powered Workflow Story).
 
 ## Category 1 quality bar (what judges look for)
 
@@ -32,12 +32,12 @@ Source: `cloud9.devpost.com` (Requirements, `/rules`, `/details/submission-speci
 
 ## Repo hygiene before push
 
-- [ ] `scripts/check_no_data_leak.sh` prints nothing.
-- [ ] `git ls-files | grep -Ei '\.(zst|jsonl|parquet|sqlite|duckdb)$|stl-hackathon|series\.csv|^meta/'` → empty.
-- [ ] `web/public/packs/` contains aggregates only (reviewed file by file).
-- [ ] README has: live demo URL, video URL, judge quick start, JetBrains tooling, data license note, license.
-- [ ] Repo About: description + MIT license detected + demo URL.
-- [ ] No secrets, no personal data beyond public handles.
+- [x] `scripts/check_no_data_leak.sh` prints nothing (working tree + git history scanned 2027-01-01).
+- [x] `git ls-files | grep -Ei '\.(zst|jsonl|parquet|sqlite|duckdb)$|stl-hackathon|series\.csv|^meta/'` → empty.
+- [x] `web/public/packs/` contains aggregates only (validated by `emit.validate_aggregate` / `emit.find_ghost_violations` in tests).
+- [~] README has live demo URL, judge quick start, screenshots, JetBrains tooling, data license note, license — video URL line is added when YouTube upload is approved.
+- [ ] Repo About: description set; confirm MIT license + homepage URL (demo) in About.
+- [x] No secrets, no personal data beyond public handles (secret scan over working tree + 769 git objects: 0 hits; personal e-mail removed from history).
 
 ## Timing & approvals
 

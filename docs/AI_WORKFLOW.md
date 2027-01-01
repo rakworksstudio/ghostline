@@ -1,6 +1,6 @@
 # AI workflow evidence (Junie CLI)
 
-This file collects the **hard evidence** of how JetBrains Junie was used to build GHOSTLINE. The narrative version for the Bonus prize lives in [`AI_SHOWCASE.md`](../drafts/AI_SHOWCASE.md) (promoted to the repo root on Day 9–10).
+This file collects the **hard evidence** of how JetBrains Junie was used to build GHOSTLINE. The narrative version for the Bonus prize lives at the repo root: [`AI_SHOWCASE.md`](../AI_SHOWCASE.md) (same copy kept in `drafts/AI_SHOWCASE.md`).
 
 ## What is committed
 

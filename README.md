@@ -3,7 +3,9 @@
 **Play their setup before they do.**
 Opponent defensive-playbook reconstruction and counter-strat compiler for VALORANT coaches — built with JetBrains Junie for **Cloud9 × JetBrains: Sky's The Limit 2026** (Category 1: VAL/GC Tactical Scouting).
 
-> Status: **Day 1–8 local build done (2027-01-01)** — 182-series ingest (441 games, 9,144 rounds, 17,271 setup casts, 0 mismatches vs `meta/games.csv`), map calibration on 13 maps, Ghost Round timeline builder, **Playbook** (1,266 named setups across 270 team–map defence groups), **Confidence Engine** (Wilson / split-half / concentration / precision / patch drift → 80 `real_habit` setups), **Counter-Strat Compiler + Self-Scout Mirror** (246 Scout Cards, 15 for Cloud9 / Cloud9 GC), committed packs in `web/public/packs/` (aggregate cards + data-derived schematic footprints + bounded Ghost Round demo excerpt, 8.8 MB), and the **complete 5-screen React web app** in `web/` (built + Playwright-verified at 1440×900 and 390×844, printable 1-page Scout Card). Public deploy URL, demo video and submission are next; see `PLAN.md`, `web/README.md`, `pipeline/README.md`.
+> **Live demo:** https://ghostline-c94.pages.dev/ · **Source:** https://github.com/rakworksstudio/ghostline
+>
+> Status (2027-01-01): 182-series ingest (441 games, 9,144 rounds, 17,271 setup casts, 0 mismatches vs `meta/games.csv`), map calibration on 13 maps, Ghost Round timeline builder, **Playbook** (1,266 named setups across 270 team–map defence groups), **Confidence Engine** (Wilson / split-half / concentration / precision / patch drift → 80 `real_habit` setups), **Counter-Strat Compiler + Self-Scout Mirror** (246 Scout Cards, 15 for Cloud9 / Cloud9 GC), committed packs in `web/public/packs/` (aggregate cards + data-derived schematic footprints + bounded Ghost Round demo excerpt, 8.8 MB), the **5-screen React web app** in `web/` (Playwright-verified at 1440×900 and 390×844, printable 1-page Scout Card), a **2:45 English demo video** (1080p, narration + burned-in captions), and `pytest 69 passed`. See `PLAN.md`, `web/README.md`, `pipeline/README.md`, `AI_SHOWCASE.md`.
 
 ## What it does
 
@@ -18,8 +20,8 @@ GHOSTLINE answers that in four steps:
 
 ## Judge quick start
 
-1. Open the live demo: _added before submission_.
-2. Watch the 3-minute demo video: _added before submission_.
+1. Open the live demo: **https://ghostline-c94.pages.dev/** — free, no login, stays up through judging (until 2027-02-04 08:00 KST).
+2. Watch the 2:45 demo video (1080p, English narration + burned-in captions): _public YouTube link added on submission_ — master file `ghostline-demo-en.mp4` (2:45, 46.7 MB, H.264/AAC).
 3. Reproduce the data pack from scratch (GRID data is **not** committed here, by license):
 
 ```bash
@@ -46,11 +48,23 @@ cd web && npm install && npm run dev      # or: npm run build && npm run preview
 
 The web app reads `web/public/packs/` — `index.json`, `maps_geometry.json` (our own data-derived schematic footprints, not Riot artwork), `scout_cards/<team>/<map>.json`, `selfscout.json` and `ghost/<team>/<map>.json` (a bounded demo excerpt: ≤3 setups × ≤3 rounds per team–map, see `pipeline/ghost_samples.py`).
 
+## Screenshots (live app, 1440×900)
+
+| Landing — "Play their setup before they do." | Playbook · Cloud9 GC Lotus |
+|---|---|
+| ![Landing](docs/screenshots/01-landing-hero-1440x900.png) | ![Playbook](docs/screenshots/03-playbook-cloud9gc-lotus-1440x900.png) |
+| **Ghost Round · Cloud9 GC Lotus Setup A (0–25 s playback, 5 Hz badge)** | **Counter-Strat · Gap Map (Sentinels Lotus)** |
+| ![Ghost Round](docs/screenshots/04-ghost-round-cloud9gc-lotus-setup-a-1440x900.png) | ![Gap Map](docs/screenshots/05-counter-gapmap-1440x900.png) |
+| **Self-Scout Mirror (Cloud9 vs Cloud9 GC)** | **Printable 1-page Scout Card** |
+| ![Self-Scout](docs/screenshots/06-selfscout-1440x900.png) | ![Scout Card](docs/screenshots/07-scout-card-sheet.png) |
+
+Mobile (390×844) captures, the full Counter-Strat page and the Scout Card PDF are in [`docs/screenshots/`](docs/screenshots/README.md).
+
 ## JetBrains tools used
 
 | Tool | What it did |
 |---|---|
-| **Junie CLI** (JetBrains AI Coding Agent, Junie Lite) | Primary pair-programmer for the whole build: data-contract analysis, pipeline, statistics, frontend, tests. Project rules live in `.junie/` (AGENTS/playbook, rules, custom commands, a GRID data skill) and are committed as evidence. `AI_SHOWCASE.md` tells the story with real session logs. |
+| **Junie CLI** (JetBrains AI Coding Agent 26.12.2) | Used on the real build through its **BYOK route** (`--provider openai`, hard cap $1) after Junie Lite returned `403 NO_LICENSE` on 2027-01-01 (error logged verbatim in `.junie-logs/auth_probe_junielite.txt`). Four tasks — the Ghost Round timeline builder (`pipeline/timeline.py` + tests) and the map-calibration, confidence-engine and playbook-clustering test suites — for **$0.3185** total across 851,061 prompt tokens. In run 3 Junie's own test caught a real floating-point boundary bug in `wilson_interval(10, 10)[1]` and it reported it instead of hiding it. Project rules live in `.junie/` (AGENTS/playbook, data-licence rule, custom commands, a GRID `grid-valorant` skill) and are committed as evidence; real session logs are in `.junie-logs/`; the story is in [`AI_SHOWCASE.md`](AI_SHOWCASE.md). |
 
 ## Data & license
 
@@ -69,5 +83,7 @@ docs/screenshots/  verified app screenshots (desktop 1440×900 + mobile 390×844
 docs/       rubric map, data notes, submission checklist
 drafts/     Devpost text, video script, AI workflow story
 .junie/     JetBrains Junie project configuration (committed as evidence)
+.junie-logs/  real Junie CLI session logs (prompts, JSON results, usage, transcripts, diffs)
+AI_SHOWCASE.md  Bonus: Best AI-Powered Workflow Story — Junie sessions, diffs, cost ledger
 PLAN.md     build plan, rubric 1:1 mapping, timeline
 ```

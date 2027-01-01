@@ -24,3 +24,6 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 tmp/
+
+# --- local submission draft (not part of the public repo) ---
+DEVPOST_DRAFT.md
