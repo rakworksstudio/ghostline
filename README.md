@@ -21,7 +21,7 @@ GHOSTLINE answers that in four steps:
 ## Judge quick start
 
 1. Open the live demo: **https://ghostline-c94.pages.dev/** — free, no login, stays up through judging (until 2027-02-04 08:00 KST).
-2. Watch the 2:45 demo video (1080p, English narration + burned-in captions): _public YouTube link added on submission_ — master file `ghostline-demo-en.mp4` (2:45, 46.7 MB, H.264/AAC).
+2. Watch the 2:45 demo video (1080p, English narration + burned-in captions): **https://youtu.be/dsxNYLwlRRw** — public on YouTube; master file `ghostline-demo-en.mp4` (2:45, 46.7 MB, H.264/AAC).
 3. Reproduce the data pack from scratch (GRID data is **not** committed here, by license):
 
 ```bash

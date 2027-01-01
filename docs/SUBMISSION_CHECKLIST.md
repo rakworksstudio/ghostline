@@ -17,7 +17,7 @@ Source: `cloud9.devpost.com` (Requirements, `/rules`, `/details/submission-speci
 - [x] **Working project** — live demo **https://ghostline-c94.pages.dev/** (Cloudflare Pages, free, no login), live Playwright QA 0 errors; keep it up through 2027-02-04 08:00 KST.
 - [x] **Text description** (draft) — `DEVPOST_DRAFT.md` (features + JetBrains tool and what it did, English).
 - [x] **Methodology write-up** (draft) — `DEVPOST_DRAFT.md` §3.
-- [ ] **Demo video** — file ready `downloads/ghostline-demo-en.mp4` (2:45.5, 1080p30, English narration + burned-in captions, recorded from the live site). Public YouTube upload pending user approval.
+- [x] **Demo video** — public on YouTube **https://youtu.be/dsxNYLwlRRw** (2:45.5, 1080p30, English narration + burned-in captions, recorded from the live site); master file `downloads/ghostline-demo-en.mp4` (46.7 MB, H.264/AAC).
 - [x] **Category** — Category 1 (VAL/GC): VALORANT Tactical Scouting, Utility Placement & Operator Profiler.
 - [x] **Bonus (optional)** — direct URL https://github.com/rakworksstudio/ghostline/blob/main/AI_SHOWCASE.md (Bonus: Best AI-Powered Workflow Story).
 
@@ -35,7 +35,7 @@ Source: `cloud9.devpost.com` (Requirements, `/rules`, `/details/submission-speci
 - [x] `scripts/check_no_data_leak.sh` prints nothing (working tree + git history scanned 2027-01-01).
 - [x] `git ls-files | grep -Ei '\.(zst|jsonl|parquet|sqlite|duckdb)$|stl-hackathon|series\.csv|^meta/'` → empty.
 - [x] `web/public/packs/` contains aggregates only (validated by `emit.validate_aggregate` / `emit.find_ghost_violations` in tests).
-- [~] README has live demo URL, judge quick start, screenshots, JetBrains tooling, data license note, license — video URL line is added when YouTube upload is approved.
+- [x] README has live demo URL, judge quick start, screenshots, JetBrains tooling, data license note, license — demo video URL line now points to https://youtu.be/dsxNYLwlRRw.
 - [x] Repo About: description + **MIT License** detected + homepage `https://ghostline-c94.pages.dev/` + topics (valorant, tactical-scouting, jetbrains-junie, hackathon, react, python).
 - [x] No secrets, no personal data beyond public handles (secret scan over working tree + 769 git objects: 0 hits; personal e-mail removed from history).
 
