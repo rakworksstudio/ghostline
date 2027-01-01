@@ -5,7 +5,7 @@ Opponent defensive-playbook reconstruction and counter-strat compiler for VALORA
 
 > **Live demo:** https://ghostline-c94.pages.dev/ · **Source:** https://github.com/rakworksstudio/ghostline
 >
-> Status (2027-01-01): 182-series ingest (441 games, 9,144 rounds, 17,271 setup casts, 0 mismatches vs `meta/games.csv`), map calibration on 13 maps, Ghost Round timeline builder, **Playbook** (1,266 named setups across 270 team–map defence groups), **Confidence Engine** (Wilson / split-half / concentration / precision / patch drift → 80 `real_habit` setups), **Counter-Strat Compiler + Self-Scout Mirror** (246 Scout Cards, 15 for Cloud9 / Cloud9 GC), committed packs in `web/public/packs/` (aggregate cards + data-derived schematic footprints + bounded Ghost Round demo excerpt, 8.8 MB), the **5-screen React web app** in `web/` (Playwright-verified at 1440×900 and 390×844, printable 1-page Scout Card), a **2:45 English demo video** (1080p, narration + burned-in captions), and `pytest 69 passed`. See `PLAN.md`, `web/README.md`, `pipeline/README.md`, `AI_SHOWCASE.md`.
+> Status (2027-01-01): 182-series ingest (441 games, 9,144 rounds, 17,271 setup casts, 0 mismatches vs `meta/games.csv`), map calibration on 13 maps, Ghost Round timeline builder, **Playbook** (1,266 named setups across 270 team–map defence groups), **Confidence Engine** (Wilson / split-half / concentration / precision / patch drift → 80 `real_habit` setups), **Counter-Strat Compiler + Self-Scout Mirror** (246 Scout Cards, 15 for Cloud9 / Cloud9 GC), committed packs in `web/public/packs/` (aggregate cards + data-derived schematic footprints + bounded Ghost Round demo excerpt, 8.8 MB), the **5-screen React web app** in `web/` (Playwright-verified at 1440×900 and 390×844, printable 1-page Scout Card), a **2:45 English demo video** (1080p, narration + burned-in captions), and `pytest 72 passed`. See `PLAN.md`, `web/README.md`, `pipeline/README.md`, `AI_SHOWCASE.md`.
 
 ## What it does
 
@@ -21,7 +21,7 @@ GHOSTLINE answers that in four steps:
 ## Judge quick start
 
 1. Open the live demo: **https://ghostline-c94.pages.dev/** — free, no login, stays up through judging (until 2027-02-04 08:00 KST).
-2. Watch the 2:45 demo video (1080p, English narration + burned-in captions): **https://youtu.be/dsxNYLwlRRw** — public on YouTube; master file `ghostline-demo-en.mp4` (2:45, 46.7 MB, H.264/AAC).
+2. Watch the 2:45 demo video (1080p, English narration + burned-in captions): **https://youtu.be/uOT21a5UIuE** — public on YouTube; master file `ghostline-demo-en.mp4` (2:45, 46.1 MB, H.264/AAC).
 3. Reproduce the data pack from scratch (GRID data is **not** committed here, by license):
 
 ```bash
@@ -40,7 +40,7 @@ python -m pipeline.build_attack_casts --workers 4 # attacker entry/clear casts (
 python -m pipeline.playbook                      # Day-3 setup clusters (.derive/playbook.json)
 python -m pipeline.counter                       # Day-5 counter-strat + Scout Cards (.derive/counter.json)
 python -m pipeline.build_pack --out web/public/packs # aggregate packs (validated, aggregates only)
-python -m pytest -q pipeline/tests               # 69 tests
+python -m pytest -q pipeline/tests               # 72 tests
 
 # 3) run the web app
 cd web && npm install && npm run dev      # or: npm run build && npm run preview
