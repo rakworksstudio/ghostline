@@ -81,7 +81,6 @@ web/public/packs/  committed data: index.json, selfscout.json, scout_cards/<team
            maps_geometry.json (data-derived schematic footprints), ghost/<team>/<map>.json (bounded demo excerpt)
 docs/screenshots/  verified app screenshots (desktop 1440×900 + mobile 390×844)
 docs/       rubric map, data notes, submission checklist
-drafts/     Devpost text, video script, AI workflow story
 .junie/     JetBrains Junie project configuration (committed as evidence)
 .junie-logs/  real Junie CLI session logs (prompts, JSON results, usage, transcripts, diffs)
 AI_SHOWCASE.md  Bonus: Best AI-Powered Workflow Story — Junie sessions, diffs, cost ledger
