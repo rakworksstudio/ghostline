@@ -191,7 +191,7 @@ STL_DATA_DIR (실제 클론, argv/env)
 - 폴백: Junie Lite가 막히면 BYOK(사용자 OpenAI/Anthropic/Google API 키) 또는 JetBrains AI Pro 30일 무료 트라이얼. 그래도 안 되면 PyCharm Community(무료 IDE) 사용 기록으로 요건 충족.
 
 ### B. Devpost "Join Hackathon" (제출 전, 1/11까지)
-- cloud9.devpost.com에서 **Join Hackathon** → Devpost 로그인(제공된 Google `the entrant Google account`으로 가능) 또는 신규 무료 계정. 참가자 목록에 이름이 공개됨(되돌리기 어려움) → 사용자 승인 후 진행.
+- cloud9.devpost.com에서 **Join Hackathon** → Devpost 로그인(제공된 Google 계정으로 가능) 또는 신규 무료 계정. 참가자 목록에 이름이 공개됨(되돌리기 어려움) → 사용자 승인 후 진행.
 
 ### C. GitHub 공개 레포 생성·푸시 승인 (1/11)
 - `@rakworksstudio` 아래 공개 레포(예: `ghostline`) 생성 + MIT LICENSE + 코드/문서 푸시. 공개적으로 남는 행위 → 승인 필요.
