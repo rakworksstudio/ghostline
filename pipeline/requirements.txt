@@ -1,0 +1,4 @@
+# Python 3.12 (sandbox has 3.12; the data repo README targets 3.14+ with stdlib compression.zstd)
+zstandard>=0.23
+numpy>=1.26
+pytest>=8.0
